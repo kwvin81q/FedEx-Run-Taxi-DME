@@ -39,7 +39,11 @@ dialog{width:min(480px,calc(100% - 24px));border:1px solid var(--line);border-ra
 <label>Aircraft<input name="aircraft" list="aircraft-options" required maxlength="40"><datalist id="aircraft-options"></datalist></label>
 <label>Taxi<select name="taxi"><option value="">Blank</option><option value="Y">Yes</option><option value="N">No</option></select></label>
 <label>Expiration date<input name="expires" type="date" required min="1900-01-01" max="9999-12-31"></label>
-<p id="form-error" class="error" role="alert"></p><div class="foot"><button class="primary">Save</button><button id="cancel" type="button">Cancel</button></div></form></dialog>
+<small id="scope">Name and number changes apply to all qualifications for this employee.</small>
+<p id="form-error" class="error" role="alert"></p><div class="foot"><button class="primary">Save</button><button id="cancel" type="button">Cancel</button></div>
+<div id="deletions" style="border-top:1px solid var(--line);margin-top:18px;padding-top:12px">
+<div class="actions"><button class="danger" type="button" id="deleteOne">Remove qualification</button>
+<button class="danger" type="button" id="deleteAll">Remove employee</button></div></div></form></dialog>
 <dialog id="remover"><form id="remove-form"><h2>Remove employee</h2><label>Employee<select id="remove-choice" required></select></label><p id="remove-detail"></p><div class="foot"><button class="danger">Remove employee</button><button type="button" id="remove-cancel">Cancel</button></div></form></dialog>
 </main><script>'use strict';
 const $ = (id) => document.getElementById(id);
@@ -75,6 +79,12 @@ function validate(data) {
     for (const field of ['employee', 'name', 'aircraft', 'taxi', 'expires']) {
       if (typeof entry?.[field] !== 'string') throw Error('Invalid ' + field + ' at record ' + (i + 1) + '.');
       row[field] = entry[field].trim();
+    }
+    if (row.employee && row.name && !row.aircraft && !row.expires && !row.taxi) {
+      if (data.some(other => other !== entry && other?.employee?.trim() === row.employee)) {
+        throw Error('Duplicate unassigned employee.');
+      }
+      return row;
     }
     const parsed = new Date(dayNumber(row.expires) * 86400000);
     if (!row.employee || !row.name || !row.aircraft || !['', 'Y', 'N'].includes(row.taxi) ||
@@ -127,13 +137,13 @@ function render() {
   shownDay = today();
   const current = dayNumber(shownDay);
   $('asof').textContent = dateLabel(shownDay) + ' · Memphis time';
-  const fleets = [...new Set([...defaultAircraft, ...rows.map((row) => row.aircraft)])].sort();
+  const fleets = [...new Set([...defaultAircraft, ...rows.map((row) => row.aircraft).filter(Boolean)])].sort();
   const chosen = $('fleet').value;
   $('fleet').replaceChildren(new Option('All aircraft', ''), ...fleets.map((value) => new Option(value)));
   $('fleet').value = fleets.includes(chosen) ? chosen : '';
   $('aircraft-options').replaceChildren(...fleets.map((value) => new Option(value)));
   const query = $('search').value.trim().toLowerCase();
-  const sorted = rows.map((row) => ({ row, days: dayNumber(row.expires) - current }))
+  const sorted = rows.filter(row => row.aircraft).map((row) => ({ row, days: dayNumber(row.expires) - current }))
     .sort((a, b) => a.days - b.days || a.row.name.localeCompare(b.row.name) ||
       a.row.employee.localeCompare(b.row.employee) || a.row.aircraft.localeCompare(b.row.aircraft));
   $('stats').replaceChildren();
@@ -179,6 +189,20 @@ function render() {
     }
     $('groups').append(section);
   });
+  const unassigned = rows.filter(row => !row.aircraft && !$('fleet').value &&
+    (row.name + ' ' + row.employee).toLowerCase().includes(query));
+  if (unassigned.length) {
+    const section = node('section');
+    section.append(node('h2', 'No qualifications (' + unassigned.length + ')'));
+    for (const row of unassigned.sort((a,b) => a.name.localeCompare(b.name))) {
+      const line = node('p', '', 'actions');
+      const edit = node('button', 'Edit');
+      edit.onclick = () => openEditor('edit', row);
+      line.append(node('span', row.name + ' · ' + row.employee), edit);
+      section.append(line);
+    }
+    $('groups').append(section);
+  }
 }
 
 function openEditor(mode, row) {
@@ -190,7 +214,12 @@ function openEditor(mode, row) {
   for (const field of ['employee', 'name', 'aircraft', 'taxi', 'expires']) {
     fields.namedItem(field).value = row?.[field] || '';
   }
-  fields.employee.readOnly = fields.name.readOnly = mode === 'edit';
+  const unassigned = mode === 'edit' && !row.aircraft;
+  fields.name.readOnly = mode === 'qualification';
+  fields.aircraft.required = fields.expires.required = !unassigned;
+  $('scope').hidden = $('deletions').hidden = mode !== 'edit';
+  $('deleteOne').hidden = unassigned;
+  if (unassigned) $('dialog-title').textContent = 'Edit employee';
   fields.name.required = mode !== 'qualification';
   if (mode === 'qualification') {
     fields.employee.setAttribute('list', 'employee-options');
@@ -211,6 +240,43 @@ fields.employee.addEventListener('change', () => {
   const employee = rows.find((row) => row.employee === fields.employee.value.trim());
   fields.name.value = employee?.name || '';
 });
+function updatedRoster(updated, selected) {
+  if (!selected) {
+    return [...rows.filter(row => row.employee !== updated.employee || row.aircraft), updated];
+  }
+  const original = rows.find(row => identity(row) === selected);
+  if (!original) throw Error('Reopen the employee to refresh the record.');
+  if (original.employee !== updated.employee && rows.some(row => row.employee === updated.employee)) {
+    throw Error('That employee number is already assigned to another person.');
+  }
+  return rows.map(row => {
+    if (identity(row) === selected) return updated;
+    if (row.employee !== original.employee) return row;
+    return {...row, employee: updated.employee, name: updated.name};
+  });
+}
+
+async function removeFromEditor(all) {
+  const original = rows.find(row => identity(row) === editKey);
+  if (!original) return;
+  const count = rows.filter(row => row.employee === original.employee && row.aircraft).length;
+  const person = original.name + ' (#' + original.employee + ')';
+  const message = all
+    ? 'Remove ' + person + ' and all associated qualifications (' + count + ')?'
+    : 'Remove only the ' + original.aircraft + ' qualification for ' + person + '? The employee will stay on the roster.';
+  if (!window.confirm(message)) return;
+  const next = all ? rows.filter(row => row.employee !== original.employee)
+                   : rows.filter(row => identity(row) !== editKey);
+  if (!all && count === 1) next.push({...original, aircraft:'', taxi:'', expires:''});
+  try {
+    await commit(next);
+    $('editor').close();
+    notice(all ? 'Employee removed.' : 'Qualification removed.');
+  } catch (error) { $('form-error').textContent = error.message; }
+}
+$('deleteOne').onclick = () => removeFromEditor(false);
+$('deleteAll').onclick = () => removeFromEditor(true);
+
 form.onsubmit = async (event) => {
   event.preventDefault();
   const updated = Object.fromEntries([...new FormData(form)].map(([field, value]) => [field, value.trim()]));
@@ -224,14 +290,15 @@ form.onsubmit = async (event) => {
     if (rows.some((row) => identity(row) !== editKey && identity(row) === identity(updated))) {
       throw Error('This employee already has a record for that aircraft.');
     }
-    await commit(editKey ? rows.map((row) => identity(row) === editKey ? updated : row) : [...rows, updated]);
+    if (editKey && (!updated.employee || !updated.name)) throw Error('Enter a name and employee number.');
+    await commit(updatedRoster(updated, editKey));
     $('editor').close();
-    notice('Qualification saved.');
+    notice('Roster saved.');
   } catch (error) { $('form-error').textContent = error.message; }
 };
 
 function updateRemoval() {
-  const count = rows.filter((row) => row.employee === $('remove-choice').value).length;
+  const count = rows.filter((row) => row.employee === $('remove-choice').value && row.aircraft).length;
   $('remove-detail').textContent = 'This removes all ' + count + (count === 1 ? ' qualification' : ' qualifications') + ' for this employee.';
 }
 $('remove').onclick = () => {
