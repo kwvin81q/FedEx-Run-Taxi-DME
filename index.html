@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12101b"><title>H10 Run / Taxi Roster</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#12101b;color:#f8f6ff;--muted:#bcb6cb;--line:#443958;--panel:#211b31;--accent:#d1b4ff}
+*{box-sizing:border-box}body{margin:0}main{max-width:1150px;margin:auto;padding:clamp(16px,4vw,46px)}
+header{border-top:4px solid #b17bff;padding:20px 0 12px}h1{font-size:clamp(29px,5vw,48px);margin:0}h2{font-size:19px;margin:0 0 12px}p{line-height:1.5}.muted,small{color:var(--muted)}.actions,.filters,.stats,.foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.filters{margin:20px 0}.filters input{flex:1;min-width:min(100%,210px)}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#2a223c;padding:10px 12px;min-height:44px}button{cursor:pointer}button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.primary{background:var(--accent);color:#211333;font-weight:750}.danger{color:#ffb0b7}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0}.stat{border:1px solid var(--line);border-top:3px solid var(--mark);background:var(--panel);padding:12px;border-radius:9px}.stat strong{display:block;font-size:26px;color:var(--mark)}.red{--mark:#ff929d}.yellow{--mark:#ffdb77}.green{--mark:#8ae2ae}
+section{margin:20px 0}.heading{color:var(--mark);border-left:4px solid var(--mark);padding-left:10px}.table{border:1px solid var(--line);border-radius:10px;overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:10px;border-bottom:1px solid var(--line)}th{background:#2b233c;color:#e6dcef}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:650}td small{display:block}td:last-child{white-space:nowrap}.due{color:var(--mark)}.empty{padding:18px;background:var(--panel);border-radius:9px}
+dialog{width:min(480px,calc(100% - 24px));border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;padding:20px;max-height:90vh}dialog::backdrop{background:#080610c9}form label{display:grid;gap:5px;margin:10px 0}.foot{margin-top:16px}#notice{min-height:1.5em;margin:8px 0}.error{color:#ff9da7}
+@media(max-width:640px){th,td{padding:8px 5px;font-size:14px}td button{padding:6px;font-size:13px}td:last-child{white-space:normal}.stat{padding:8px}.stat span{font-size:13px}}
+</style></head>
+<body><main>
+<header><h1>H10 Run / Taxi Roster</h1><p class="muted" id="asof"></p>
+<div class="actions"><button class="primary" id="add">Add employee</button><button id="qualification">Add qualification</button><button id="remove">Remove employee</button><button id="import">Import roster</button><button id="export">Export backup</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<p id="notice" role="status"></p></header>
+<div id="stats" class="stats" aria-label="Qualification totals"></div>
+<div class="filters"><input id="search" type="search" placeholder="Search name or employee number" aria-label="Search name or employee number"><select id="fleet" aria-label="Filter by aircraft"></select></div>
+<div id="groups"></div>
+<p class="muted"><small>Roster changes are saved in this browser. Export a backup to transfer them to another device.</small></p>
+<dialog id="editor"><form id="form"><h2 id="dialog-title"></h2>
+<label>Employee number<input name="employee" required maxlength="40"><datalist id="employee-options"></datalist></label>
+<label>Employee name<input name="name" required maxlength="120"></label>
+<label>Aircraft<input name="aircraft" list="aircraft-options" required maxlength="40"><datalist id="aircraft-options"></datalist></label>
+<label>Taxi<select name="taxi"><option value="">Blank</option><option value="Y">Yes</option><option value="N">No</option></select></label>
+<label>Expiration date<input name="expires" type="date" required min="1900-01-01" max="9999-12-31"></label>
+<p id="form-error" class="error" role="alert"></p><div class="foot"><button class="primary">Save</button><button id="cancel" type="button">Cancel</button></div></form></dialog>
+<dialog id="remover"><form id="remove-form"><h2>Remove employee</h2><label>Employee<select id="remove-choice" required></select></label><p id="remove-detail"></p><div class="foot"><button class="danger">Remove employee</button><button type="button" id="remove-cancel">Cancel</button></div></form></dialog>
+</main><script src="app.js"></script></body></html>
