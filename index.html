@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#12101b"><link rel="icon" href="dme.png"><link rel="apple-touch-icon" href="dme.png"><meta name="apple-mobile-web-app-title" content="FedEx DME"><title>H10 Run / Taxi Roster</title>
+<meta name="theme-color" content="#4d148c"><link rel="icon" href="dme.png"><link rel="apple-touch-icon" href="dme.png"><meta name="apple-mobile-web-app-title" content="FedEx DME"><title>H10 Run / Taxi Roster</title>
 <style>
 :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#12101b;color:#f8f6ff;--muted:#bcb6cb;--line:#443958;--panel:#211b31;--accent:#d1b4ff}
 *{box-sizing:border-box}body{margin:0}main{max-width:1150px;margin:auto;padding:clamp(16px,4vw,46px)}
@@ -9,17 +9,58 @@ button,input,select{font:inherit;color:inherit;border:1px solid var(--line);bord
 section{margin:20px 0}.heading{color:var(--mark);border-left:4px solid var(--mark);padding-left:10px}.table{border:1px solid var(--line);border-radius:10px;overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:10px;border-bottom:1px solid var(--line)}th{background:#2b233c;color:#e6dcef}tbody tr:last-child td{border-bottom:0}td:first-child{font-weight:650}td small{display:block}td:last-child{white-space:nowrap}.due{color:var(--mark)}.empty{padding:18px;background:var(--panel);border-radius:9px}
 dialog{width:min(480px,calc(100% - 24px));border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;padding:20px;max-height:90vh}dialog::backdrop{background:#080610c9}form label{display:grid;gap:5px;margin:10px 0}.foot{margin-top:16px}#notice{min-height:1.5em;margin:8px 0}.error{color:#ff9da7}
 @media(max-width:640px){th,td{padding:8px 5px;font-size:14px}td button{padding:6px;font-size:13px}td:last-child{white-space:normal}.stat{padding:8px}.stat span{font-size:13px}}
+:root{color-scheme:light;--panel:#fff;--line:#ddd9ed;--accent:#6020af;--muted:#5a5674;background:#f4f3fb;color:#22193b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+button,input,select{background:white;border-radius:12px;min-width:0;max-width:100%;border-color:#ccc5e1}
+button{font-size:14px;color:#441782;font-weight:650;box-shadow:0 2px 4px #30156509}
+button:hover{background:#f5efff}button:disabled{opacity:.52;cursor:default}
+.primary{background:linear-gradient(110deg,#4d148c,#7829cb);color:white;border:0;box-shadow:0 5px 13px #57149630}
+.primary:hover{background:#52149d}.danger,.error,#remove{color:#af173a}
+header{border:0;padding:0}a{color:#56278b;font-size:15px;font-weight:650;text-underline-offset:4px}
+.brand{display:flex;align-items:center;gap:14px}.brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 5px 14px #31005a30}
+.brand strong{font-size:22px;color:#4d148c;letter-spacing:-.035em}.brand span{color:#d84c00}
+.brand small,.banner small{display:block;font-weight:750;font-size:11px;letter-spacing:.15em;text-transform:uppercase;margin-top:4px}
+#gate{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;max-width:none;padding:32px 5vw;display:flex;justify-content:flex-end;align-items:center;background:#211142}
+#gate:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#180a39aa,transparent 26%),url(ramp.webp) left center/cover no-repeat}
+.access{position:relative;overflow:hidden;width:min(418px,38vw);padding:clamp(24px,3vw,38px);border-radius:28px;background:linear-gradient(145deg,#fff 50%,#f3efff);box-shadow:0 22px 65px #18083866;border:1px solid white}
+.access:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#5120a3 60%,#ff7100 60%)}
+h1{letter-spacing:-.04em;line-height:1.12}
+#gate h1{font-size:clamp(28px,2.7vw,35px);margin:23px 0}
+#login label{font-weight:600;font-size:15px;margin:6px 0}
+#password{min-height:54px;font-size:20px;width:100%;border:2px solid #aa96c8}
+#unlock{width:100%;height:56px;font-size:17px}#unlock:after{content:"→";color:#ffcd80;margin-left:14px;font-size:21px}
+#problem:empty,#notice:empty{display:none}
+.access a{display:block;text-align:center;margin:18px 0 -5px;padding:6px}
+#dashboard{max-width:1280px;padding:clamp(12px,2.6vw,34px)}
+.banner{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;text-align:right;padding:24px 4%;min-height:clamp(175px,18vw,230px);background:linear-gradient(100deg,transparent 20%,#2c0a5ac9 56%,#37106a 89%),url(ramp.webp) left 44%/68% auto no-repeat,#37106a;color:white;border-radius:24px;box-shadow:0 9px 25px #37156421;position:relative;overflow:hidden}
+.banner small{color:#ffce8c;font-size:12px}.banner h1{font-size:clamp(26px,3.5vw,44px);margin:10px 0 0}.banner p{color:#f2ebff;margin:8px 0 0}
+.actions{margin:18px 0;gap:8px}.actions button{flex:auto}#lock{background:#35145dcc;color:white;border-color:#ffffff8c;margin-top:12px;min-height:40px;padding:8px 16px}
+.red{--mark:#b31640;--tint:#fff0f3;--stripe:#f23b62}.yellow{--mark:#895000;--tint:#fff6d9;--stripe:#ffb000}.green{--mark:#006747;--tint:#e2fbf2;--stripe:#0cb47d}
+.stats{margin:18px 0;gap:14px}.stat{border:0;border-left:5px solid var(--stripe);background:linear-gradient(115deg,#fff,var(--tint));border-radius:15px;box-shadow:0 4px 13px #3317650e;padding:16px 20px;display:flex;gap:14px;align-items:center;font-weight:650}
+.stat strong{font-size:34px;line-height:1.2}.filters input,.filters select{min-height:50px}
+section{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 5px 18px #33176508}
+.heading{background:var(--tint);border:0;padding:15px 18px;margin:0}.table{border:0;border-radius:0}
+th{background:#eeeaf8;color:#4b376b;font-size:14px}th,td{padding:12px 16px}tbody tr:hover{background:#faf8ff}.due{font-weight:700}
+dialog{border-radius:20px;box-shadow:0 18px 64px #16093144}dialog::backdrop{background:#1b0a3b9c}
+@media(max-aspect-ratio:3/2){#gate:before{background:linear-gradient(transparent 69%,#211142 100%),url(ramp.webp) left top/cover;height:62vw}}
+@media(max-width:820px),(max-aspect-ratio:11/10){
+#gate{padding:clamp(185px,62vw,52svh) 16px 28px;justify-content:center;align-items:flex-start}
+#gate:before{height:min(78vw,65svh);background-size:cover;background-position:left top}
+.access{width:min(100%,425px);padding:24px;border-radius:23px}.brand img{width:54px;height:54px}#gate h1{margin:15px 0}}
+@media(max-width:840px){.stats{gap:7px}.stat{display:block;font-size:13px;padding:10px;border-left-width:4px}.stat strong{font-size:27px}.actions button{flex:1 1 140px}.banner{background-size:cover,85% auto}.banner h1{max-width:54%}th,td{padding:9px 7px}}
+@media(max-width:550px){.banner{background:linear-gradient(transparent 15%,#200737ed 96%),url(ramp.webp) left 38%/cover;align-items:flex-start;text-align:left;justify-content:flex-end;min-height:215px;padding:17px;border-radius:18px}.banner h1{max-width:none;font-size:26px;margin:5px 0}.banner p{font-size:13px;margin:0}.stat{padding:9px 6px;font-size:12px;overflow-wrap:anywhere}.stat span{font-size:12px}.filters select{width:100%}.actions button{padding:8px 5px;font-size:13px;flex-basis:43%}.heading{font-size:17px}}
+@media(max-height:530px) and (min-aspect-ratio:13/10){#gate{justify-content:flex-end;align-items:center;padding:14px 3vw}.access{width:min(350px,50vw);padding:17px 23px}.brand img{width:42px;height:42px;border-radius:10px}#gate h1{margin:10px 0;font-size:23px}#password,#unlock{min-height:44px;height:44px}.access a{margin-top:5px}}
 </style></head>
 <body>
-<main id="gate" style="max-width:460px;margin:9vh auto">
-<header><h1>H10 Run / Taxi</h1><p class="muted">Hangar 10 · Admin access</p></header>
+<main id="gate"><div class="access">
+<header><div class="brand"><img src="dme.png" alt=""><div><strong>Fed<span>Ex</span> MX</strong><small>Hangar 10 · Admin access</small></div></div><h1>H10 Run / Taxi</h1></header>
 <form id="login"><label>Admin password<input type="password" required autocomplete="current-password" id="password" autocapitalize="none" spellcheck="false"></label>
 <label style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer"><input id="showPassword" type="checkbox" autocomplete="off" aria-controls="password" style="width:20px;height:20px;min-height:20px;accent-color:var(--accent)">Show password</label>
-<button class="primary" id="unlock">Unlock roster</button><p class="error" role="alert" id="problem"></p></form>
+<button class="primary" id="unlock">Unlock roster</button><p class="error" role="alert" id="problem"></p></form><a href="https://kwvin81q.github.io/Reference-FedEx-Fleet/apps.html">Return to App Library</a></div>
 </main>
 <main id="dashboard" hidden>
-<header><h1>H10 Run / Taxi Roster</h1><p class="muted" id="asof"></p>
-<div class="actions"><button class="primary" id="add">Add employee</button><button id="qualification">Add qualification</button><button id="remove">Remove employee</button><button id="import">Import roster</button><button id="export">Export backup</button><button id="change">Change password</button><button id="lock">Lock roster</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<header><div class="banner"><small>FedEx MX · Hangar 10</small><h1>H10 Run / Taxi Roster</h1><p class="muted" id="asof"></p><button id="lock">Lock roster</button></div>
+<div class="actions"><button class="primary" id="add">Add employee</button><button id="qualification">Add qualification</button><button id="remove">Remove employee</button><button id="import">Import roster</button><button id="export">Export backup</button><button id="change">Change password</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 <p id="notice" role="status"></p></header>
 <div id="stats" class="stats" aria-label="Qualification totals"></div>
 <div class="filters"><input id="search" type="search" placeholder="Search name or employee number" aria-label="Search name or employee number"><select id="fleet" aria-label="Filter by aircraft"></select></div>
@@ -421,6 +462,7 @@ document.addEventListener('visibilitychange', refreshDay);
 setInterval(refreshDay, 15000);
 </script><script src="https://kwvin81q.github.io/Reference-FedEx-Fleet/mx-track.js" data-mx-app="h10-run-taxi" data-mx-page="home"></script>
 </body></html>
+
 
 
 
